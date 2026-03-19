@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>커스텀 디지털 도장 제작기</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700&family=Noto+Serif+KR:wght@700&family=Black+Han+Sans&family=Gowun+Batang:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8fafc;
+            font-family: 'Pretendard', -apple-system, system-ui, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .canvas-container {
+            background-image: 
+                linear-gradient(45deg, #e5e7eb 25%, transparent 25%), 
+                linear-gradient(-45deg, #e5e7eb 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #e5e7eb 75%), 
+                linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+            background-size: 12px 12px;
+            background-position: 0 0, 0 6px, 6px -6px, -6px 0px;
+        }
+        .btn-active:active {
+            transform: scale(0.95);
+        }
+        input[type="radio"]:checked + label {
+            background-color: #ef4444;
+            color: white;
+            border-color: #ef4444;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start sm:justify-center p-4">
+
+    <div class="max-w-md w-full bg-white rounded-[2rem] shadow-2xl overflow-hidden border border-slate-100">
+        <div class="p-6 sm:p-8">
+            <header class="text-center mb-6">
+                <h1 class="text-xl font-bold text-slate-800">나만의 디지털 도장</h1>
+                <p class="text-slate-400 text-xs mt-1">이름, 모양, 색상을 자유롭게 설정하세요</p>
+            </header>
+
+            <div class="flex justify-center mb-6">
+                <div class="canvas-container p-2 rounded-2xl border-2 border-slate-100 shadow-inner overflow-hidden">
+                    <canvas id="stampCanvas" width="300" height="300" class="w-full h-auto max-w-[200px]"></canvas>
+                </div>
+            </div>
+
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 text-center">도장 모양 선택</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="relative">
+                            <input type="radio" id="shapeOval" name="shape" value="oval" class="hidden" checked>
+                            <label for="shapeOval" class="flex flex-col items-center justify-center p-2 border border-slate-200 rounded-xl cursor-pointer text-sm font-medium hover:bg-slate-50 transition-all">
+                                <span class="w-4 h-6 border-2 border-current rounded-full mb-1"></span>
+                                세로
+                            </label>
+                        </div>
+                        <div class="relative">
+                            <input type="radio" id="shapeCircle" name="shape" value="circle" class="hidden">
+                            <label for="shapeCircle" class="flex flex-col items-center justify-center p-2 border border-slate-200 rounded-xl cursor-pointer text-sm font-medium hover:bg-slate-50 transition-all">
+                                <span class="w-5 h-5 border-2 border-current rounded-full mb-1"></span>
+                                동그라미
+                            </label>
+                        </div>
+                        <div class="relative">
+                            <input type="radio" id="shapeSquare" name="shape" value="square" class="hidden">
+                            <label for="shapeSquare" class="flex flex-col items-center justify-center p-2 border border-slate-200 rounded-xl cursor-pointer text-sm font-medium hover:bg-slate-50 transition-all">
+                                <span class="w-5 h-5 border-2 border-current rounded-sm mb-1"></span>
+                                네모
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">이름 (최대 4자)</label>
+                    <input type="text" id="nameInput" maxlength="4" placeholder="이름 입력" 
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-red-400 outline-none transition-all text-center text-lg font-bold text-slate-700"
+                        value="홍길동">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">글씨체</label>
+                        <select id="fontSelect" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm outline-none focus:border-red-400">
+                            <option value="'Nanum Myeongjo', serif">명조체</option>
+                            <option value="'Noto Serif KR', serif">궁서체</option>
+                            <option value="'Black Han Sans', sans-serif">헤드라인</option>
+                            <option value="'Gowun Batang', serif">고운바탕</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">인장 색상</label>
+                        <input type="color" id="colorInput" value="#b91c1c" class="w-full h-9 p-0.5 border border-slate-200 rounded-lg cursor-pointer bg-white">
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-3 pt-2">
+                    <button id="downloadBtn" class="btn-active w-full py-4 bg-red-600 text-white rounded-2xl hover:bg-red-700 font-bold shadow-lg shadow-red-100 flex items-center justify-center gap-2 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        PNG 이미지 저장
+                    </button>
+                    
+                    <button id="clearBtn" class="btn-active w-full py-3 text-slate-400 hover:text-slate-600 font-medium text-sm flex items-center justify-center gap-1 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        지우고 다시 만들기
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('stampCanvas');
+        const ctx = canvas.getContext('2d');
+        const nameInput = document.getElementById('nameInput');
+        const fontSelect = document.getElementById('fontSelect');
+        const colorInput = document.getElementById('colorInput');
+        const shapeRadios = document.getElementsByName('shape');
+        const clearBtn = document.getElementById('clearBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        function draw() {
+            const text = nameInput.value.trim();
+            const color = colorInput.value;
+            const font = fontSelect.value;
+            let shape = 'oval';
+            shapeRadios.forEach(r => { if(r.checked) shape = r.value; });
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 10;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            if (shape === 'oval') {
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, 70, 115, 0, 0, Math.PI * 2);
+                ctx.stroke();
+            } else if (shape === 'circle') {
+                ctx.beginPath();
+                ctx.arc(cx, cy, 100, 0, Math.PI * 2);
+                ctx.stroke();
+            } else if (shape === 'square') {
+                ctx.beginPath();
+                ctx.rect(cx - 90, cy - 90, 180, 180);
+                ctx.stroke();
+            }
+
+            if (text.length > 0) {
+                const chars = text.split('');
+                const count = chars.length;
+
+                if (shape === 'oval') {
+                    let fontSize = count === 1 ? 110 : count === 2 ? 85 : count === 3 ? 65 : 55;
+                    ctx.font = `bold ${fontSize}px ${font}`;
+                    const spacing = fontSize * 0.95;
+                    const startY = cy - ((count - 1) * spacing) / 2;
+                    chars.forEach((char, i) => {
+                        ctx.fillText(char, cx, startY + (i * spacing));
+                    });
+                } else {
+                    // 원형/사각형 배치 - 여백(Padding)을 더 줌
+                    const padding = 35; // 테두리로부터 안쪽으로 밀어내는 정도
+                    if (count === 1) {
+                        ctx.font = `bold 120px ${font}`;
+                        ctx.fillText(chars[0], cx, cy);
+                    } else if (count === 2) {
+                        ctx.font = `bold 90px ${font}`;
+                        ctx.fillText(chars[0], cx, cy - 40);
+                        ctx.fillText(chars[1], cx, cy + 40);
+                    } else if (count === 3) {
+                        ctx.font = `bold 70px ${font}`;
+                        // 우상, 우하, 좌 (안쪽으로 더 밀어넣음)
+                        ctx.fillText(chars[0], cx + (padding + 5), cy - 40);
+                        ctx.fillText(chars[1], cx + (padding + 5), cy + 40);
+                        ctx.fillText(chars[2], cx - (padding + 5), cy);
+                    } else if (count === 4) {
+                        ctx.font = `bold 70px ${font}`;
+                        // 2x2 배치 (좌표 절대값을 작게 설정하여 안쪽으로 모음)
+                        ctx.fillText(chars[0], cx + padding, cy - padding);
+                        ctx.fillText(chars[1], cx + padding, cy + padding);
+                        ctx.fillText(chars[2], cx - padding, cy - padding);
+                        ctx.fillText(chars[3], cx - padding, cy + padding);
+                    }
+                }
+            }
+
+            addNoise(ctx, canvas.width, canvas.height);
+        }
+
+        function addNoise(context, w, h) {
+            const imgData = context.getImageData(0, 0, w, h);
+            const data = imgData.data;
+            for (let i = 0; i < data.length; i += 4) {
+                if (data[i + 3] > 0) {
+                    if (Math.random() > 0.94) data[i + 3] = 0;
+                }
+            }
+            context.putImageData(imgData, 0, 0);
+        }
+
+        [nameInput, fontSelect, colorInput].forEach(el => el.addEventListener('input', draw));
+        shapeRadios.forEach(r => r.addEventListener('change', draw));
+
+        clearBtn.addEventListener('click', () => {
+            nameInput.value = '';
+            draw();
+            nameInput.focus();
+        });
+
+        downloadBtn.addEventListener('click', () => {
+            if (!nameInput.value.trim()) { alert('이름을 입력해 주세요.'); return; }
+            const link = document.createElement('a');
+            link.download = `stamp_${nameInput.value}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+
+        window.onload = () => setTimeout(draw, 400);
+    </script>
+</body>
+</html>
